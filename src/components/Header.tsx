@@ -168,7 +168,7 @@ export default function Header({ style, loading, error }: StyleProps) {
                     ) : null}
                 </nav>
             </header>
-            {style === 1 && location === "" && !error ? punch : <></>}
+            {style === 1 && (location === "" || error) ? punch : <></>}
         </div>
     )
 }

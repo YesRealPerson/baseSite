@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useRouteError, isRouteErrorResponse } from "react-router-dom";
+import { useRouteError, isRouteErrorResponse, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 
 const errorMessages = [
@@ -13,8 +13,10 @@ const errorMessages = [
     "I hate using any and all Google workspace products."
 ]
 
-export default function ErrorPage() {
+export default function ErrorPage({ style = 0 }: { style?: number }) {
     const error = useRouteError();
+    const { pathname } = useLocation();
+    const effectiveStyle = pathname === "/modern" || pathname.startsWith("/modern/") ? 0 : style;
     console.log(error)
 
     const is404 = isRouteErrorResponse(error) && error.status === 404
@@ -49,6 +51,23 @@ export default function ErrorPage() {
     }, [is404])
 
     const message = is404 ? errorMessages[index] : fallbackMessage
+
+    if (effectiveStyle === 1) {
+        return (
+            <>
+                <Header style={1} error={true} />
+                <main className="pointer-events-none fixed inset-0 z-20 flex justify-center items-center">
+                    <div
+                        style={{ fontFamily: "Lexend Giga" }}
+                        className="w-[90%] max-w-3xl px-6 py-6 md:px-10 md:py-8 backdrop-brightness-25 backdrop-blur-xs backdrop-invert-100 flex flex-col items-center justify-center text-black md:ml-20 text-center"
+                    >
+                        <h1 className="text-2xl md:text-5xl">{status}</h1>
+                        <p className="mt-4 text-base md:text-2xl">{message}</p>
+                    </div>
+                </main>
+            </>
+        );
+    }
 
     return (
         <>

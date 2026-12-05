@@ -14,7 +14,7 @@ const router = createBrowserRouter([
   {
     path: "/",
     element: <Layout style={1}/>,
-    errorElement: <Error />,
+    errorElement: <Error style={1} />,
     hydrateFallbackElement: <Loading style={1}/>,
     children: [
       {
@@ -40,7 +40,7 @@ const router = createBrowserRouter([
   {
     path: "/modern",
     element: <Layout style={0}/>,
-    errorElement: <Error />,
+    errorElement: <Error style={0} />,
     hydrateFallbackElement: <Loading style={0}/>,
     children: [
       {

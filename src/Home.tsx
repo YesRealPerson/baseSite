@@ -8,7 +8,7 @@ import MusicStatic from "./components/MusicStatic"
 
 // Loader
 export async function theGenuineArticle() {
-  await new Promise(resolve => setTimeout(resolve, 50000)); //test loader UNCOMMENT ME
+  // await new Promise(resolve => setTimeout(resolve, 50000)); //test loader UNCOMMENT ME
   const steamActivity = await tryFetch("https://steamactivity.spark952.workers.dev/")
   const steamGame = await tryFetch("https://currentgame.spark952.workers.dev/")
   const githubActivity = await tryFetch("https://githubactivity.spark952.workers.dev/")
@@ -44,30 +44,78 @@ export async function theGenuineArticle() {
   //   x.albumtitle = title
   // }
 
+  const steamActivityData =
+    statuses[0] == 200
+      ? await steamActivity.json()
+      : { message: steamActivity.statusText }
+
+  const steamGameData =
+    statuses[1] == 200
+      ? await steamGame.json()
+      : { message: steamGame.statusText }
+
+  const githubActivityData =
+    statuses[2] == 200
+      ? await githubActivity.json()
+      : { message: githubActivity.statusText }
+
+  const appIds = new Set<number>()
+  if (statuses[1] == 200 && steamGameData?.status === "yes" && steamGameData?.appid) {
+    appIds.add(Number(steamGameData.appid))
+  }
+  if (statuses[0] == 200 && Array.isArray(steamActivityData?.response?.games)) {
+    for (const game of steamActivityData.response.games) {
+      if (game?.appid) appIds.add(Number(game.appid))
+    }
+  }
+
+  const steamItems: Record<number, { small?: string; library?: string }> = {}
+  if (appIds.size > 0) {
+    const itemsRes = await tryFetch(
+      `https://steamgetitems.spark952.workers.dev/?ids=${JSON.stringify([...appIds])}`
+    )
+    if (itemsRes.status === 200) {
+      const itemsJson = await itemsRes.json()
+      const storeItems = itemsJson?.response?.store_items ?? []
+      const assetBase = "https://shared.akamai.steamstatic.com/store_item_assets/"
+      for (const item of storeItems) {
+        const format: string | undefined = item?.assets?.asset_url_format
+        if (!format || !item?.appid) continue
+        const resolveAsset = (filename?: string) =>
+          filename ? assetBase + format.replace("${FILENAME}", filename) : undefined
+
+        steamItems[Number(item.appid)] = {
+          small: resolveAsset(
+            item.assets.small_capsule || item.assets.small_capsule_2x || item.assets.header
+          ),
+          library: resolveAsset(
+            item.assets.library_capsule_2x ||
+              item.assets.library_capsule ||
+              item.assets.main_capsule_2x ||
+              item.assets.main_capsule
+          ),
+        }
+      }
+    }
+  }
+
   return {
     steamActivity: {
       status: statuses[0],
-      response:
-        statuses[0] == 200
-          ? await steamActivity.json()
-          : { message: steamActivity.statusText }
+      response: steamActivityData
     },
 
     steamGame: {
       status: statuses[1],
-      response:
-        statuses[1] == 200
-          ? await steamGame.json()
-          : { message: steamGame.statusText }
+      response: steamGameData
     },
 
     githubActivity: {
       status: statuses[2],
-      response:
-        statuses[2] == 200
-          ? await githubActivity.json()
-          : { message: githubActivity.statusText }
+      response: githubActivityData
     },
+
+    steamItems,
 
     // lastfmActivity: {
     //   status: statuses[3],
@@ -85,6 +133,12 @@ export default function Index({ style }: StyleProps) {
 
   const steamActivity = response.steamActivity
   const steamGame = response.steamGame
+  const steamItems = (response.steamItems ?? {}) as Record<
+    number,
+    { small?: string; library?: string }
+  >
+  const getSteamImage = (appid: number, kind: "small" | "library") =>
+    steamItems[appid]?.[kind] || "/resources/missing.jpg"
 
   const githubActivity = parseGithubAPI(
     response.githubActivity,
@@ -127,11 +181,7 @@ export default function Index({ style }: StyleProps) {
               <img
                 className="w-full max-w-[16rem] sm:w-40 md:w-50"
                 alt={steamGame.response.name}
-                src={
-                  "https://cdn.cloudflare.steamstatic.com/steam/apps/" +
-                  steamGame.response.appid +
-                  "/capsule_231x87.jpg"
-                }
+                src={getSteamImage(steamGame.response.appid, "small")}
                 onError={({ currentTarget }) => {
                   currentTarget.onerror = null
                   currentTarget.src = "./resources/missing.jpg"
@@ -168,11 +218,7 @@ export default function Index({ style }: StyleProps) {
                 className={inner}
                 title={steamGame.response.name}
                 alt={steamGame.response.name}
-                src={
-                  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/" +
-                  steamGame.response.appid +
-                  "/library_600x900_2x.jpg"
-                }
+                src={getSteamImage(steamGame.response.appid, "library")}
                 onError={({ currentTarget }) => {
                   currentTarget.onerror = null
                   currentTarget.src = "/resources/missing.jpg"
@@ -207,11 +253,7 @@ export default function Index({ style }: StyleProps) {
                 <div key={x.appid} className="flex flex-col sm:flex-row mb-5 gap-4">
                   <div className="flex justify-center items-center shrink-0">
                     <img className="w-full max-w-[16rem] sm:w-40 md:w-50" alt={x.name}
-                      src={
-                        "https://cdn.cloudflare.steamstatic.com/steam/apps/" +
-                        x.appid +
-                        "/capsule_231x87.jpg"
-                      }
+                      src={getSteamImage(x.appid, "small")}
                       onError={({ currentTarget }) => {
                         currentTarget.onerror = null
                         currentTarget.src = "/resources/missing.jpg"
@@ -298,7 +340,7 @@ export default function Index({ style }: StyleProps) {
                       <img className={inner}
                         title={x.name}
                         alt={x.name}
-                        src={ "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/" + x.appid + "/library_600x900_2x.jpg"}
+                        src={getSteamImage(x.appid, "library")}
                         onError={({ currentTarget }) => {
                           currentTarget.onerror = null
                           currentTarget.src = "/resources/missing.jpg"

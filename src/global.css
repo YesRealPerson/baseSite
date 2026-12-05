@@ -161,17 +161,17 @@ a:hover {
 .music img {
   transition: filter .5s;
 }
-@keyframes pulse {
+@keyframes pulseAni {
   0% {
-    padding: 1em;
+    padding: .5em;
   }
   50% {
-    padding: 2em;
+    padding: 1.25em 2.5em;
   }
   100% {
-    padding: 1em;
+    padding: .5em;
   }
 }
 .pulse {
-  animation: pulse 2.5s ease-in-out infinite;
+  animation: pulseAni 2.5s ease-in-out infinite;
 }

@@ -9,6 +9,7 @@ export interface size {
 export interface StyleProps{
     style: number
     loading?: boolean
+    error?: boolean
 }
 
 // PICTURES

@@ -138,7 +138,7 @@ export default function parseLastFMAPI(
             ))
 
             // Recent songs
-            recentElement = tracks.map((x) => (
+            recentElement = response.recent.recenttracks.track.map((x) => (
                 <div
                     className="
                         flex

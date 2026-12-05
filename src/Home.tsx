@@ -1,46 +1,48 @@
 import { useLoaderData } from "react-router-dom"
 import { tryFetch } from "./components/Classes"
 import parseGithubAPI from "./components/Github"
-import parseLastFMAPI from "./components/Lastfm"
+// import parseLastFMAPI from "./components/Lastfm"
 import type { steamGames, StyleProps } from "./components/Interfaces"
 import HomeStatic from "./components/HomeStatic"
+import MusicStatic from "./components/MusicStatic"
 
 // Loader
 export async function theGenuineArticle() {
+  await new Promise(resolve => setTimeout(resolve, 50000)); //test loader UNCOMMENT ME
   const steamActivity = await tryFetch("https://steamactivity.spark952.workers.dev/")
   const steamGame = await tryFetch("https://currentgame.spark952.workers.dev/")
   const githubActivity = await tryFetch("https://githubactivity.spark952.workers.dev/")
-  const lastfmActivity = await tryFetch("https://broad-bar-1afc.spark952.workers.dev/")
+  // const lastfmActivity = await tryFetch("https://broad-bar-1afc.spark952.workers.dev/")
 
   const statuses = [
     steamActivity.status,
     steamGame.status,
     githubActivity.status,
-    lastfmActivity.status
+    // lastfmActivity.status
   ]
 
-  // Format Last.fm because API is broken
-  const lastfmjson = await lastfmActivity.json()
+  // // Format Last.fm because API is broken
+  // const lastfmjson = await lastfmActivity.json()
 
-  for (let i = 0; i < lastfmjson.top.toptracks.track.length; i++) {
-    const x = lastfmjson.top.toptracks.track[i]
+  // for (let i = 0; i < lastfmjson.top.toptracks.track.length; i++) {
+  //   const x = lastfmjson.top.toptracks.track[i]
 
-    const response = await (
-      await tryFetch(
-        `https://gettrack.spark952.workers.dev?name=${x.name}&artist=${x.artist.name}`
-      )
-    ).json()
+  //   const response = await (
+  //     await tryFetch(
+  //       `https://gettrack.spark952.workers.dev?name=${x.name}&artist=${x.artist.name}`
+  //     )
+  //   ).json()
 
-    const cover =
-      response.image == "" || !response.image
-        ? "https://lastfm.freetls.fastly.net/i/u/174s/2a96cbd8b46e442fc41c2b86b821562f.png"
-        : response.image
+  //   const cover =
+  //     response.image == "" || !response.image
+  //       ? "https://lastfm.freetls.fastly.net/i/u/174s/2a96cbd8b46e442fc41c2b86b821562f.png"
+  //       : response.image
 
-    const title = !response.album ? "" : response.album
+  //   const title = !response.album ? "" : response.album
 
-    x.fixedimage = cover
-    x.albumtitle = title
-  }
+  //   x.fixedimage = cover
+  //   x.albumtitle = title
+  // }
 
   return {
     steamActivity: {
@@ -67,13 +69,13 @@ export async function theGenuineArticle() {
           : { message: githubActivity.statusText }
     },
 
-    lastfmActivity: {
-      status: statuses[3],
-      response:
-        statuses[3] == 200
-          ? lastfmjson
-          : { message: lastfmActivity.statusText }
-    }
+    // lastfmActivity: {
+    //   status: statuses[3],
+    //   response:
+    //     statuses[3] == 200
+    //       ? lastfmjson
+    //       : { message: lastfmActivity.statusText }
+    // }
   }
 }
 
@@ -89,10 +91,10 @@ export default function Index({ style }: StyleProps) {
     style
   )
 
-  const lastfmActivity = parseLastFMAPI(
-    response.lastfmActivity.response,
-    style
-  )
+  // const lastfmActivity = parseLastFMAPI(
+  //   response.lastfmActivity.response,
+  //   style
+  // )
 
   let steamActivityElement = (
     <>
@@ -132,7 +134,7 @@ export default function Index({ style }: StyleProps) {
                 }
                 onError={({ currentTarget }) => {
                   currentTarget.onerror = null
-                  currentTarget.src = "./missing.jpg"
+                  currentTarget.src = "./resources/missing.jpg"
                 }}
               />
             </div>
@@ -173,7 +175,7 @@ export default function Index({ style }: StyleProps) {
                 }
                 onError={({ currentTarget }) => {
                   currentTarget.onerror = null
-                  currentTarget.src = "/missing.jpg"
+                  currentTarget.src = "/resources/missing.jpg"
                 }}
               />
 
@@ -212,7 +214,7 @@ export default function Index({ style }: StyleProps) {
                       }
                       onError={({ currentTarget }) => {
                         currentTarget.onerror = null
-                        currentTarget.src = "/missing.jpg"
+                        currentTarget.src = "/resources/missing.jpg"
                       }}
                     />
                   </div>
@@ -299,7 +301,7 @@ export default function Index({ style }: StyleProps) {
                         src={ "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/" + x.appid + "/library_600x900_2x.jpg"}
                         onError={({ currentTarget }) => {
                           currentTarget.onerror = null
-                          currentTarget.src = "/missing.jpg"
+                          currentTarget.src = "/resources/missing.jpg"
                         }}
                       />
 
@@ -363,25 +365,19 @@ export default function Index({ style }: StyleProps) {
 
       <hr className="my-2" />
 
-      <h1 className="text-2xl my-2">
-        Last.fm Activity
-      </h1>
+      {!style ? (
+        <>
+          <h1 className="text-2xl my-2">
+            Favorite Albums & Tracks
+          </h1>
 
-      <p>
-        Last.fm is a service to record my music listening
-        habits since I don't use Spotify.
-      </p>
+          <p>
+            Some of my favorite albums and tracks.
+          </p>
+        </>
+      ) : null}
 
-      {response.lastfmActivity.status === 200
-        ? lastfmActivity
-        : (
-          <>
-            <br />
-            Last.FM API failed to respond!
-            <br />
-            {response.lastfmActivity?.response?.message}
-          </>
-        )}
+      <MusicStatic style={style} />
     </div>
   )
 }

@@ -74,7 +74,7 @@ const styles = [
     }
 ]
 
-export default function Header({ style, loading }: StyleProps) {
+export default function Header({ style, loading, error }: StyleProps) {
     let temp = useLocation();
     let paths = temp.pathname;
     paths = paths.endsWith("/") ? paths.slice(0, -1) : paths;
@@ -113,7 +113,7 @@ export default function Header({ style, loading }: StyleProps) {
                 </div>
                 <div className="pointer-events-none fixed w-full top-20 left-0 flex justify-center z-10">
                     <div className="max-w-[2000px] w-full">
-                        <img src="/favicon.ico" className={styles[style].IconStyle} alt="" />
+                        <img src="/resources/favicon.ico" className={styles[style].IconStyle} alt="" />
                     </div>
                 </div>
             </div>
@@ -121,7 +121,7 @@ export default function Header({ style, loading }: StyleProps) {
             <div className="flex flex-row h-[100vh] max-w-[2000px] w-full relative">
                 <Slideshow/>
                 <div className="absolute w-full h-full flex justify-center items-center left-0 top-0">
-                    <div style={{ fontFamily: "Lexend Giga" }} className={loading ? "text-2xl md:text-8xl w-[90%] px-5 md:w-auto backdrop-brightness-25 backdrop-blur-xs backdrop-invert-100 pulse flex items-center justify-center text-black md:ml-20 text-center" : "hidden"}>Loading content...</div>
+                    <div style={{ fontFamily: "Lexend Giga" }} className={loading ? "text-2xl md:text-6xl w-[90%] px-5 md:w-auto backdrop-brightness-25 backdrop-blur-xs backdrop-invert-100 pulse flex items-center justify-center text-black md:ml-20 text-center" : "hidden"}>Loading content...</div>
                 </div>
             </div>
         </>)
@@ -132,7 +132,7 @@ export default function Header({ style, loading }: StyleProps) {
         <div className={styles[style].OuterStyle}>
             <header className={styles[style].HeaderStyle}>
                 <div className={styles[style].OuterImageStyle}>
-                    <img src="/favicon.ico" className={styles[style].IconStyle} alt="" />
+                    <img src="/resources/favicon.ico" className={styles[style].IconStyle} alt="" />
                 </div>
                 <nav className={styles[style].NavStyle}>
                     {style ? pusher : null}
@@ -168,7 +168,7 @@ export default function Header({ style, loading }: StyleProps) {
                     ) : null}
                 </nav>
             </header>
-            {location != "" ? <></> : punch}
+            {style === 1 && location === "" && !error ? punch : <></>}
         </div>
     )
 }

@@ -1,4 +1,3 @@
-import { InlineMath } from "react-katex";
 import Gallery from "./components/Gallery"
 import type { StyleProps } from "./components/Interfaces"
 
@@ -14,7 +13,7 @@ export default function Photography({ style }: StyleProps) {
           <span className="md:text-8xl text-2xl font-sans">PHOTOGRAPHY</span><br/>
           This is a page for pictures I take. I would like to think they're at least fun to look at.
             You can click on an image to enlarge it and look at some additional information.<br/><br/>
-            <b>Full resolution images</b> can be downloaded by clicking the download button found in the detailed image view or in the public folder of the <a href="https://github.com/YesRealPerson/baseSite/tree/dev/public" className="dotted animateLink"><i>GITHUB REPO</i> <InlineMath math="\Rsh"></InlineMath></a>.
+            <b>Full resolution images</b> can be downloaded by clicking the download button found in the detailed image view.
         </div>
         
         <hr className="my-5"/>

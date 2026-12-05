@@ -1,57 +1,61 @@
 import { useState, useEffect } from "react";
-import { useRouteError, isRouteErrorResponse, /*Link*/ } from "react-router-dom";
+import { useRouteError, isRouteErrorResponse } from "react-router-dom";
 import Header from "./components/Header";
 
+const errorMessages = [
+    "I'm so proud of this 404 page.",
+    "If you keep refreshing this message will change.",
+    "I like to drink black coffee, although I sometimes order lattes at cafes.",
+    "I really like Frank Herbert's Dune series.",
+    "If cigarettes didn't give people cancer I would probably be addicted.",
+    "I'm allergic to bananas.",
+    "I've spent way too long trying to come up with interesting 404 messages.",
+    "I hate using any and all Google workspace products."
+]
+
 export default function ErrorPage() {
-    const errorMessages = [
-        "I'm so proud of this 404 page.",
-        "If you keep refreshing this message will change.",
-        "I like to drink black coffee, although I sometimes order lattes at cafes.",
-        "I really like Frank Herbert's Dune series.",
-        "If cigarettes didn't give people cancer I would probably be addicted.",
-        "I'm allergic to bananas.",
-        "I've spent way too long trying to come up with interesting 404 messages.",
-        "I hate using any and all Google workspace products."
-    ]
     const error = useRouteError();
     console.log(error)
-    let status = "Error 500"
-    let temp = "Internal server error"
-    if (isRouteErrorResponse(error)) {
-        status = "" + error.status
-        temp = error.statusText
-    }
-    let index = -1
-    let message: String;
-    let setValue: Function;
-    if (status === "404") {
-        status = "Error 404"
-        index = Math.floor(Math.random() * errorMessages.length);
-        [message, setValue] = useState(errorMessages[index]);
-        useEffect(() => {
-            const refresh = (event: KeyboardEvent) => {
-                if (event.key.toLowerCase() == 'r') {
-                    event.preventDefault()
-                    index += 1 + Math.floor(Math.random() * (errorMessages.length - 1))
-                    index = index % errorMessages.length
-                    setValue(errorMessages[index])
-                }
+
+    const is404 = isRouteErrorResponse(error) && error.status === 404
+    const status = is404
+        ? "Error 404"
+        : isRouteErrorResponse(error)
+            ? `Error ${error.status}`
+            : "Error 500"
+    const fallbackMessage = isRouteErrorResponse(error)
+        ? error.statusText || "Internal server error"
+        : "Internal server error"
+
+    const [index, setIndex] = useState(() =>
+        Math.floor(Math.random() * errorMessages.length)
+    )
+
+    useEffect(() => {
+        if (!is404) return
+        const refresh = (event: KeyboardEvent) => {
+            if (event.key.toLowerCase() === 'r') {
+                event.preventDefault()
+                setIndex((prev) =>
+                    (prev + 1 + Math.floor(Math.random() * (errorMessages.length - 1))) %
+                    errorMessages.length
+                )
             }
-            document.addEventListener('keydown', refresh)
-            return () => {
-                document.removeEventListener('keydown', refresh)
-            }
-        })
-    } else {
-        [message, setValue] = useState(temp)
-    }
+        }
+        document.addEventListener('keydown', refresh)
+        return () => {
+            document.removeEventListener('keydown', refresh)
+        }
+    }, [is404])
+
+    const message = is404 ? errorMessages[index] : fallbackMessage
 
     return (
         <>
-            <Header style={0}/>
+            <Header style={0} error={true} />
             <main className="mt-20 m-5">
                 <div className="pointer-events-none flex fixed top-0 left-0 z-0 w-screen h-screen justify-center items-center">
-                    <div className="text-center">
+                    <div className="text-center px-6">
                         <h1 className="text-4xl">{status}</h1>
                         <br />
                         <p className="text-xl">{message}</p>

@@ -1,56 +1,52 @@
 from pathlib import Path
 from PIL import Image, ImageOps
 
-INPUT_DIR = Path("./")
-OUTPUT_DIR = Path("slideshow")
+BASE_DIR = Path(__file__).resolve().parent
+OUTPUT_DIR = BASE_DIR / "output"
+MAX_LONG_SIDE = 3000
+SKIP_FILES = {"missing.jpg"}
 
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-acceptable = [
-    "IMGL3654.jpg", 
-    "IMG_6911.jpg", 
-    "0G3A9885.jpg", 
-    "IMG_0265.jpg", 
-    "IMG_7694.jpg", 
-    "IMG_7766.jpg", 
-    "IMGL3649.jpg", 
-    "IMG_8235.jpg",
-    "IMGL2546.jpg",
-    "0G3A9857.jpg",
-    "IMG_8298.jpg"
-    ]
 
-for path in INPUT_DIR.iterdir():
-    if path.suffix.lower() not in {".jpg", ".jpeg"} or path.name not in acceptable:
-        continue
+def resize_image_to_output(
+    path: Path,
+    output_dir: Path = OUTPUT_DIR,
+    max_long_side: int = MAX_LONG_SIDE,
+) -> bool:
+    """Downsize an image to max_long_side on the long side into output_dir if not already present."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_path = output_dir / path.name
+    if output_path.exists():
+        return False
 
     with Image.open(path) as img:
-        # Apply EXIF orientation before resizing
         img = ImageOps.exif_transpose(img)
-
         width, height = img.size
+        long_side = max(width, height)
 
-        if width >= height:
-            target_size = (3000, 2000)
+        if long_side > max_long_side:
+            scale = max_long_side / long_side
+            new_size = (round(width * scale), round(height * scale))
+            img = img.resize(new_size, Image.Resampling.LANCZOS)
         else:
-            target_size = (2000, 3000)
+            new_size = (width, height)
 
-        # Resize while preserving aspect ratio, then center-crop
-        img = ImageOps.fit(
-            img,
-            target_size,
-            method=Image.Resampling.LANCZOS,
-            centering=(0.5, 0.5)
-        )
+        img.save(output_path, "JPEG", quality=85, optimize=True)
+        print(f"Resized {path.name}: {width}x{height} -> {new_size[0]}x{new_size[1]}")
+        return True
 
-        output_path = OUTPUT_DIR / path.name
 
-        img.save(
-            output_path,
-            "JPEG",
-            quality=85,
-            optimize=True
-        )
+def main() -> None:
+    resized = 0
+    for path in sorted(BASE_DIR.iterdir()):
+        if not path.is_file() or path.suffix.lower() not in {".jpg", ".jpeg"}:
+            continue
+        if path.name in SKIP_FILES:
+            continue
+        if resize_image_to_output(path):
+            resized += 1
 
-        print(f"{path.name}: {width}x{height} -> {target_size}")
+    print(f"Done! Resized {resized} new image(s).")
 
-print("Done!")
+
+if __name__ == "__main__":
+    main()

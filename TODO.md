@@ -8,3 +8,5 @@
 2. Fix error page
 3. Make dedicated projects page
 4. Add more hover reactivity to modern music and game icons
+5. Consolidate more styles into variables
+6. Move things from style to classname for tailwind
